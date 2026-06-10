@@ -2,7 +2,6 @@ package com.github.zch.kangaroo.actions
 
 import com.github.zch.kangaroo.core.LeapSessionManager
 import com.github.zch.kangaroo.core.SearchDirection
-import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.editor.ex.EditorEx
@@ -11,7 +10,7 @@ import com.intellij.openapi.project.Project
 /**
  * Leap 到目标后把选区扩展到目标位置（可与 IdeaVim Visual 模式映射，先选起点再触发本动作选终点）。
  */
-class LeapExtendSelectionAction : AnAction() {
+class LeapExtendSelectionAction : KangarooActionBase() {
 
     companion object {
         private val log = Logger.getInstance(LeapExtendSelectionAction::class.java)

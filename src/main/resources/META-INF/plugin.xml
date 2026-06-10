@@ -56,6 +56,14 @@
                                 displayName="Kangaroo (Leap)"/>
     </extensions>
 
+    <applicationListeners>
+        <!-- 会话进行中编辑器/项目被关闭时结束会话，避免全局按键拦截器与 typed/Enter handler 残留劫持键盘 -->
+        <listener class="com.github.zch.kangaroo.core.KangarooEditorLifecycleListener"
+                  topic="com.intellij.openapi.editor.event.EditorFactoryListener"/>
+        <listener class="com.github.zch.kangaroo.core.KangarooProjectLifecycleListener"
+                  topic="com.intellij.openapi.project.ProjectManagerListener"/>
+    </applicationListeners>
+
     <actions>
         <group id="Kangaroo.Leap.Group" text="Kangaroo (Leap)" description="Leap-style jump actions" popup="true">
             <add-to-group group-id="ToolsMenu" anchor="last"/>

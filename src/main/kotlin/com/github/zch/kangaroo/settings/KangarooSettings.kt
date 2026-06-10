@@ -17,7 +17,11 @@ class KangarooSettings : PersistentStateComponent<KangarooSettings.State> {
         var enableFuzzy: Boolean = false,
         var showInEditorPopupMenu: Boolean = false
     ) {
-        fun labelAlphabetSanitized(): String = labelAlphabet.filter { it.isLetterOrDigit() || it == ';' }.ifEmpty { "asdfghjkl;qwertyuiopzxcvbnm" }
+        // 过滤非法字符并去重：重复字符会让 assignLabels 给不同目标分配相同标签，导致按键只能跳到第一个、其余无法到达。
+        fun labelAlphabetSanitized(): String =
+            labelAlphabet.filter { it.isLetterOrDigit() || it == ';' }
+                .toCharArray().distinct().joinToString("")
+                .ifEmpty { "asdfghjkl;qwertyuiopzxcvbnm" }
         fun maxTargetsCoerced(): Int = maxTargets.coerceIn(50, 500)
         fun maxLabeledCoerced(): Int = maxLabeled.coerceIn(10, 64)
     }

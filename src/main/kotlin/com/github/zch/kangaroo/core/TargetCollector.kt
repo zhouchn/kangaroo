@@ -43,6 +43,8 @@ class TargetCollector {
         }
         val ignoreCase = state?.ignoreCase == true
         val enableFuzzy = state?.enableFuzzy == true
+        // 复用上面已读取的 state，避免对同一应用级服务重复 getInstance/getState。
+        val maxTargets = state?.maxTargetsCoerced() ?: 500
 
         val patternToUse = if (ignoreCase) pattern.lowercase() else pattern
         val first = patternToUse[0]
@@ -53,20 +55,21 @@ class TargetCollector {
         val startLine = top.coerceAtLeast(0)
         val endLine = bottom.coerceAtMost(document.lineCount - 1)
 
-        val maxTargets = try {
-            KangarooSettings.getInstance().state.maxTargetsCoerced()
-        } catch (t: Throwable) {
-            log.warn("KangarooSettings unavailable, using maxTargets=500", t)
-            500
-        }
         val foldingModel = editor.foldingModel
+        // 是否存在已折叠区域：无折叠的文件可跳过下面逐 offset 的可见性判断，零额外开销。
+        val hasCollapsed = foldingModel.allFoldRegions.any { !it.isExpanded }
         for (line in startLine..endLine) {
             if (result.size >= maxTargets) break
             val lineStart = document.getLineStartOffset(line)
-            // 跳过折叠内部的逻辑行：该行在屏上不可见，不参与匹配
-            val collapsedAtLine = foldingModel.getCollapsedRegionAtOffset(lineStart)
-            if (collapsedAtLine != null && collapsedAtLine.startOffset < lineStart) continue
             val lineEnd = document.getLineEndOffset(line)
+            // 仅当整行都被折叠遮住时才整行跳过（折叠起点在本行之前、且终点不早于行尾）。
+            // 折叠「结束于行中」的情况不能整行跳过：占位符之后仍有可见尾部字符，
+            // 需要保留给下面的逐 offset 可见性判断，否则会漏掉这些可跳转目标。
+            val collapsedAtLine = foldingModel.getCollapsedRegionAtOffset(lineStart)
+            if (collapsedAtLine != null &&
+                collapsedAtLine.startOffset < lineStart &&
+                collapsedAtLine.endOffset >= lineEnd
+            ) continue
             val rawText = document.charsSequence.subSequence(lineStart, lineEnd)
             val text = if (ignoreCase) rawText.toString().lowercase() else rawText
             var i = 0
@@ -99,6 +102,14 @@ class TargetCollector {
 
                 if (matched) {
                     val offset = lineStart + i
+
+                    // 跳过被折叠遮住的隐藏字符：整行跳过只能排除「折叠内部行」，
+                    // 而折叠起始行上 `{...}` 之后被占位符遮住的尾部字符仍会逐字命中，
+                    // 这里按 offset 精确判断可见性。hasCollapsed 门控保证无折叠文件不付出开销。
+                    if (hasCollapsed && foldingModel.isOffsetCollapsed(offset)) {
+                        i++
+                        continue
+                    }
 
                     // 根据方向过滤：只向前/只向后/双向
                     when (direction) {

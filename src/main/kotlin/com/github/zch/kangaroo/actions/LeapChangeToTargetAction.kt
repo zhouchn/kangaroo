@@ -2,7 +2,6 @@ package com.github.zch.kangaroo.actions
 
 import com.github.zch.kangaroo.core.LeapSessionManager
 import com.github.zch.kangaroo.core.SearchDirection
-import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.runWriteAction
 import com.intellij.openapi.diagnostic.Logger
@@ -12,7 +11,7 @@ import com.intellij.openapi.project.Project
 /**
  * Leap 到目标后删除「光标到目标」之间的文本，并将光标移到删除起点（可再按 i 进入插入，模拟 c + motion）。
  */
-class LeapChangeToTargetAction : AnAction() {
+class LeapChangeToTargetAction : KangarooActionBase() {
 
     companion object {
         private val log = Logger.getInstance(LeapChangeToTargetAction::class.java)
