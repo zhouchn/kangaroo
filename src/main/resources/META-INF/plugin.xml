@@ -1,0 +1,120 @@
+<idea-plugin>
+    <id>com.github.zch.kangaroo</id>
+    <name>Kangaroo (Leap)</name>
+    <vendor email="you@example.com">Kangaroo</vendor>
+
+    <description>
+        <![CDATA[
+        <h2>Kangaroo (Leap)</h2>
+        <p>Leap.nvim-style quick jump for IntelliJ IDEA. Type a short pattern, see all matches in the visible area with on-screen labels, and jump by typing the label. Works with or without IdeaVim.</p>
+
+        <h3>Features</h3>
+        <ul>
+          <li>Two-character search in the visible area, with keyboard-only interaction</li>
+          <li>Directional search: bidirectional, forward-only, backward-only</li>
+          <li>Cross-window mode: place labels across all visible editors and jump between them</li>
+          <li>Single-character mode for quick one-letter jumps</li>
+          <li>Operator-style actions: delete/change/extend selection to the chosen target (useful with IdeaVim mappings)</li>
+          <li>Dim non-matching code regions to clearly show the search range and current direction</li>
+          <li>Status bar hints and configurable label alphabet / max targets</li>
+          <li>Internationalization: English / Simplified Chinese</li>
+        </ul>
+
+        <h3>How to use</h3>
+        <ol>
+          <li><b>Trigger</b>: run one of the Leap actions from the <b>Tools → Kangaroo (Leap)</b> menu, assign shortcuts in <b>Settings → Keymap → Plugins → Kangaroo (Leap)</b>, or map keys in <code>.ideavimrc</code>.</li>
+          <li><b>Type pattern</b>: in the dimmed visible area, type <b>2 characters</b> (or 1 in single-char mode) as your search pattern.</li>
+          <li><b>Choose target</b>: when multiple matches are found, labels (letters) appear on matches. Type the label character to jump.</li>
+          <li><b>Repeat last</b>: while waiting for a pattern, press <b>Enter</b> to repeat the last pattern.</li>
+          <li><b>Cancel</b>: press <b>Esc</b> to exit and restore the editor.</li>
+        </ol>
+
+        <h3>Environment</h3>
+        <ul>
+          <li>IntelliJ IDEA 2023.3+ (Community / Ultimate)</li>
+          <li>Requires Java 17+ (tested with IDE running on JDK 17/21)</li>
+          <li>IdeaVim is <b>optional</b>. When installed, you can map actions such as <code>Kangaroo.Leap.Normal</code>, <code>Kangaroo.Leap.Forward</code>, <code>Kangaroo.Leap.Backward</code>, <code>Kangaroo.Leap.CrossWindow</code>, and <code>Kangaroo.Leap.SingleChar</code> to keys, for example:<br/>
+              <code>nnoremap s  :action Kangaroo.Leap.Normal&lt;CR&gt;</code><br/>
+              <code>nnoremap f  :action Kangaroo.Leap.Forward&lt;CR&gt;</code><br/>
+              <code>nnoremap F  :action Kangaroo.Leap.Backward&lt;CR&gt;</code><br/>
+              <code>nnoremap S  :action Kangaroo.Leap.CrossWindow&lt;CR&gt;</code><br/>
+              <code>nnoremap gs :action Kangaroo.Leap.SingleChar&lt;CR&gt;</code>
+          </li>
+        </ul>
+
+        <p>See the project README for more detailed usage examples and IdeaVim mapping suggestions.</p>
+        ]]>
+    </description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.github.zch.kangaroo.settings.KangarooSettings"/>
+        <applicationConfigurable parentId="tools"
+                                instance="com.github.zch.kangaroo.settings.KangarooConfigurable"
+                                id="com.github.zch.kangaroo.settings"
+                                displayName="Kangaroo (Leap)"/>
+    </extensions>
+
+    <actions>
+        <group id="Kangaroo.Leap.Group" text="Kangaroo (Leap)" description="Leap-style jump actions" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </group>
+
+        <action id="Kangaroo.Leap.Normal"
+                class="com.github.zch.kangaroo.actions.LeapNormalAction"
+                text="Leap Jump (Bidirectional)"
+                description="Leap-style jump in current editor (both directions)">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="Kangaroo.Leap.Group" anchor="last"/>
+        </action>
+
+        <action id="Kangaroo.Leap.Forward"
+                class="com.github.zch.kangaroo.actions.LeapForwardAction"
+                text="Leap Jump Forward"
+                description="Leap-style jump forward from caret">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="Kangaroo.Leap.Group" anchor="last"/>
+        </action>
+
+        <action id="Kangaroo.Leap.Backward"
+                class="com.github.zch.kangaroo.actions.LeapBackwardAction"
+                text="Leap Jump Backward"
+                description="Leap-style jump backward from caret">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="Kangaroo.Leap.Group" anchor="last"/>
+        </action>
+
+        <action id="Kangaroo.Leap.CrossWindow"
+                class="com.github.zch.kangaroo.actions.LeapCrossWindowAction"
+                text="Leap Jump (Cross Window)"
+                description="Leap-style jump across all visible editors">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="Kangaroo.Leap.Group" anchor="last"/>
+        </action>
+
+        <action id="Kangaroo.Leap.SingleChar"
+                class="com.github.zch.kangaroo.actions.LeapSingleCharAction"
+                text="Leap Jump (Single Char)"
+                description="Leap-style jump using single character pattern">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="Kangaroo.Leap.Group" anchor="last"/>
+        </action>
+
+        <action id="Kangaroo.Leap.Delete"
+                class="com.github.zch.kangaroo.actions.LeapDeleteToTargetAction"
+                text="Leap Delete to Target"
+                description="Leap to target then delete from caret to target (map e.g. ds in IdeaVim)"/>
+
+        <action id="Kangaroo.Leap.Change"
+                class="com.github.zch.kangaroo.actions.LeapChangeToTargetAction"
+                text="Leap Change to Target"
+                description="Leap to target then change (delete) from caret to target (map e.g. cs in IdeaVim)"/>
+
+        <action id="Kangaroo.Leap.ExtendSelection"
+                class="com.github.zch.kangaroo.actions.LeapExtendSelectionAction"
+                text="Leap Extend Selection to Target"
+                description="Leap to target and extend selection to that position (for Visual mode mapping)"/>
+    </actions>
+</idea-plugin>
+
